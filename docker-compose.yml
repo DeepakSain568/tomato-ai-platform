@@ -1,0 +1,70 @@
+# One entry point: http://localhost:8080  (UI at /, gateway at /v1, control plane at /api)
+services:
+  postgres:
+    image: pgvector/pgvector:pg16          # pgvector needed from Phase 4 (semantic cache)
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomato}
+      POSTGRES_DB: tomato
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  control-plane:
+    build: ./control-plane
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tomato:${POSTGRES_PASSWORD:-tomato}@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8001:8001"]                   # direct access for `npm run dev`; remove in production
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  gateway:
+    build: ./gateway
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: { condition: service_healthy }
+      control-plane: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 10s
+      retries: 5
+
+    
+  edge:                                    # nginx: admin UI + reverse proxy for /v1 and /api
+    build: ./admin-ui
+    ports: ["8080:80"]
+    depends_on: [gateway, control-plane]
+
+  adminer:                                 # Web UI for PostgreSQL -> http://localhost:8081
+    image: adminer:latest
+    ports: ["8081:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  redis-commander:                         # Web UI for Redis -> http://localhost:8082
+    image: rediscommander/redis-commander:latest
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports: ["8082:8081"]
+    depends_on:
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:

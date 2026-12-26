@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gateway } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+      - run: pytest -q
+
+  control-plane:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: control-plane } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check control_plane tests
+      - run: pytest -q # includes control plane -> Redis -> gateway integration tests
+
+  postgres-smoke: # real Postgres + Redis, full stack via docker compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          sed -i 's/^TOMATO_ADMIN_TOKEN=.*/TOMATO_ADMIN_TOKEN=ci-token/' .env
+          echo "TOMATO_MOCK_PROVIDERS=openai,anthropic" >> .env
+      - run: docker compose up -d --build --wait
+      - run: ./scripts/smoke.sh http://localhost:8080 ci-token
+      - if: failure()
+        run: docker compose logs
+
+  admin-ui:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: admin-ui } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run smoke
+      - run: npm run build
