@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: tomato-control-plane
+    runtime: docker
+    rootDir: control-plane
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: "8001"
+      - key: TOMATO_EVAL_MODE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: TOMATO_ADMIN_TOKEN
+        sync: false
+
+  - type: web
+    name: tomato-gateway
+    runtime: docker
+    rootDir: gateway
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: TOMATO_EVAL_MODE
+        value: "true"
+      - key: REDIS_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TOMATO_MOCK_PROVIDERS
+        value: "openai,anthropic"
+
+  - type: web
+    name: tomato-edge
+    runtime: docker
+    rootDir: admin-ui
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: "80"
