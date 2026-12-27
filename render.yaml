@@ -17,7 +17,7 @@ services:
       - key: TOMATO_ADMIN_TOKEN
         sync: false
       - key: TOMATO_GATEWAY_URL
-        value: "https://<GW>.onrender.com"
+        value: "https://tomato-gateway-tedd.onrender.com"
       - key: TOMATO_REFUND_AGENT_URL
         sync: false # Set to your tomato-refund-agent Render URL once created
 
@@ -56,7 +56,7 @@ services:
       - key: PORT
         value: "8090"
       - key: TOMATO_GATEWAY_URL
-        value: "https://<GW>.onrender.com"
+        value: "https://tomato-gateway-tedd.onrender.com"
       - key: TOMATO_API_KEY
         sync: false # Paste a Team API key (tmt_...) created in your live Admin UI
 
@@ -72,10 +72,10 @@ services:
       - key: NGINX_RESOLVER
         value: "1.1.1.1 8.8.8.8"
       - key: GATEWAY_URL
-        value: "https://<GW>.onrender.com"
+        value: "https://tomato-gateway-tedd.onrender.com"
       - key: GATEWAY_HOST
-        value: "<GW>.onrender.com"
+        value: "tomato-gateway-tedd.onrender.com"
       - key: CONTROL_PLANE_URL
-        value: "https://<CP>.onrender.com"
+        value: "https://tomato-control-plane-cq6u.onrender.com"
       - key: CONTROL_PLANE_HOST
-        value: "<CP>.onrender.com"
+        value: "tomato-control-plane-cq6u.onrender.com"
