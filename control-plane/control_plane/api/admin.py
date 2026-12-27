@@ -61,12 +61,12 @@ async def list_models(svc=Depends(cp)):
     return await svc.repo.list_models()
 
 
-@router.put("/models/{name}")
+@router.put("/models/{name:path}")
 async def upsert_model(name: str, body: ModelUpsert, svc=Depends(cp), actor: str = Depends(admin)):
     return await svc.upsert_model(name, body.model_dump(), actor)
 
 
-@router.delete("/models/{name}", status_code=204)
+@router.delete("/models/{name:path}", status_code=204)
 async def delete_model(name: str, svc=Depends(cp), actor: str = Depends(admin)):
     await svc.delete_model(name, actor)
 

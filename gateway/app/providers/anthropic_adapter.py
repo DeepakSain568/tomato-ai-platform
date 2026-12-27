@@ -129,7 +129,12 @@ class AnthropicProvider(Provider):
     def __init__(self, api_key: str, base_url: str, client: httpx.AsyncClient):
         self.base_url = base_url.rstrip("/")
         self.client = client
-        self.headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+        self.headers = {
+    "x-api-key": api_key,
+    "Authorization": f"Bearer {api_key}",
+    "anthropic-version": "2023-06-01",
+}
+
 
     async def complete(self, model: str, req: dict) -> dict:
         try:
