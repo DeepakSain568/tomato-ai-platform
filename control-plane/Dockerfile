@@ -6,4 +6,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY control_plane ./control_plane
 EXPOSE 8001
 USER nobody
-CMD ["uvicorn", "control_plane.main:app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "control_plane.main:app", "--host", "0.0.0.0", "--port", "8001"] 

@@ -20,5 +20,18 @@ class RedisKV:
     async def incr(self, key, ttl=None):
         return await self.r.incr(key)
 
+    async def stream_info(self, stream: str, group: str) -> dict:
+        """Backlog for the dashboard: stream length, and messages delivered but not yet ACKed."""
+        from redis.exceptions import ResponseError
+        out = {"length": await self.r.xlen(stream), "pending": None, "lag": None}
+        try:
+            for g in await self.r.xinfo_groups(stream):
+                if g.get("name") == group:
+                    out["pending"] = g.get("pending")
+                    out["lag"] = g.get("lag")          # entries not yet delivered (Redis >= 7.0)
+        except ResponseError:
+            pass                                       # stream does not exist yet
+        return out
+
     async def close(self):
         await self.r.aclose()

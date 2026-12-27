@@ -10,7 +10,9 @@ async def healthz(request: Request):
     st = request.app.state.tomato
     return {"status": "ok",
             "providers": {p: await st.breaker.state(p) for p in st.providers},
-            "traces_dropped": st.tracer.dropped}
+            "traces_dropped": st.tracer.dropped,
+            "cache": st.cache.info(),
+            "shadow": st.shadow.info()}
 
 
 @router.get("/v1/models")

@@ -16,6 +16,10 @@ services:
         sync: false
       - key: TOMATO_ADMIN_TOKEN
         sync: false
+      - key: TOMATO_GATEWAY_URL
+        value: "https://<GW>.onrender.com"
+      - key: TOMATO_REFUND_AGENT_URL
+        sync: false # Set to your tomato-refund-agent Render URL once created
 
   - type: web
     name: tomato-gateway
@@ -31,12 +35,30 @@ services:
         value: "true"
       - key: REDIS_URL
         sync: false
+      - key: TOMATO_CACHE_DATABASE_URL
+        sync: false # Paste your exact same Supabase Session Pooler URI here for pgvector cache!
       - key: OPENAI_API_KEY
         sync: false
+      - key: OPENAI_BASE_URL
+        value: "https://openrouter.ai"
       - key: ANTHROPIC_API_KEY
         sync: false
-      - key: TOMATO_MOCK_PROVIDERS
-        value: "openai,anthropic"
+      - key: ANTHROPIC_BASE_URL
+        value: "https://openrouter.ai"
+
+  - type: web
+    name: tomato-refund-agent
+    runtime: docker
+    rootDir: apps/refund-agent
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: "8090"
+      - key: TOMATO_GATEWAY_URL
+        value: "https://<GW>.onrender.com"
+      - key: TOMATO_API_KEY
+        sync: false # Paste a Team API key (tmt_...) created in your live Admin UI
 
   - type: web
     name: tomato-edge
@@ -47,3 +69,13 @@ services:
     envVars:
       - key: PORT
         value: "80"
+      - key: NGINX_RESOLVER
+        value: "1.1.1.1 8.8.8.8"
+      - key: GATEWAY_URL
+        value: "https://<GW>.onrender.com"
+      - key: GATEWAY_HOST
+        value: "<GW>.onrender.com"
+      - key: CONTROL_PLANE_URL
+        value: "https://<CP>.onrender.com"
+      - key: CONTROL_PLANE_HOST
+        value: "<CP>.onrender.com"

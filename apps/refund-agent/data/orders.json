@@ -1,0 +1,18 @@
+{
+  "customers": {
+    "cus_asha": {"name": "Asha Rao", "email": "asha.rao@example.com", "phone": "9876543210"},
+    "cus_ravi": {"name": "Ravi Kumar", "email": "ravi.k@example.com", "phone": "9123456780"}
+  },
+  "orders": [
+    {"id": "ORD1001", "customer_id": "cus_asha", "status": "delivered", "delivered_on": "-5d",
+     "items": [{"sku": "TMT-KETTLE", "name": "Electric kettle", "qty": 1, "price_inr": 1499}], "total_inr": 1499},
+    {"id": "ORD1002", "customer_id": "cus_asha", "status": "delivered", "delivered_on": "-3d",
+     "items": [{"sku": "TMT-MIXER", "name": "Mixer grinder", "qty": 1, "price_inr": 4299}], "total_inr": 4299},
+    {"id": "ORD1003", "customer_id": "cus_asha", "status": "delivered", "delivered_on": "-45d",
+     "items": [{"sku": "TMT-TOWEL", "name": "Bath towels (2)", "qty": 1, "price_inr": 799}], "total_inr": 799},
+    {"id": "ORD1004", "customer_id": "cus_asha", "status": "in_transit", "delivered_on": null,
+     "items": [{"sku": "TMT-LAMP", "name": "Desk lamp", "qty": 1, "price_inr": 999}], "total_inr": 999},
+    {"id": "ORD2001", "customer_id": "cus_ravi", "status": "delivered", "delivered_on": "-2d",
+     "items": [{"sku": "TMT-SHOES", "name": "Running shoes", "qty": 1, "price_inr": 2599}], "total_inr": 2599}
+  ]
+}

@@ -31,12 +31,23 @@ class Team:
     blocked_topics: list[str] = field(default_factory=list)
     allowed_models: Optional[list[str]] = None    # None = all catalog models
     route_policies: dict[str, str] = field(default_factory=dict)  # X-Tomato-Route -> policy
+    cache_enabled: bool = False                   # response cache (exact + semantic), opt-in per team
+    cache_ttl_s: int = 3600
+    cache_threshold: float = 0.92                 # minimum cosine similarity for a semantic hit
+    cache_epoch: int = 0                          # bumped by "Purge cache": old entries stop matching
+    shadow_enabled: bool = False                  # Phase 6: mirror a sample of traffic to shadow_model
+    shadow_model: Optional[str] = None
+    shadow_sample_pct: float = 0.0                # 0-100
 
     @classmethod
     def from_json(cls, raw: str) -> "Team":
         data = json.loads(raw)
         known = {f.name for f in dataclasses.fields(cls)}
-        return cls(**{k: v for k, v in data.items() if k in known})
+        defaults = {f.name: f.default for f in dataclasses.fields(cls)
+                    if f.name.startswith(("cache_", "shadow_")) and f.name != "shadow_model"}
+        # cache_*/shadow_* may be missing/null in older projections: fall back to defaults
+        return cls(**{k: (defaults[k] if v is None and k in defaults else v)
+                      for k, v in data.items() if k in known})
 
 
 class TeamRegistry:

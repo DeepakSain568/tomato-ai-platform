@@ -179,3 +179,20 @@ def test_catalog_reloaded_from_control_plane(make_client):
     while st.sync.version != "7" and time.time() < deadline:
         time.sleep(0.02)
     assert chat(c, h).headers["x-tomato-model"] == "claude-haiku-4-5"
+
+
+def test_swagger_under_v1_with_team_key_scheme():
+    from fastapi.testclient import TestClient
+    from app.config import Settings
+    from app.main import create_app
+    s = Settings()
+    s.redis_url, s.mock_providers, s.models_json, s.bootstrap_teams_json = "", "openai,anthropic", "", ""
+    with TestClient(create_app(s)) as c:
+        assert c.get("/v1/docs").status_code == 200 and c.get("/docs").status_code == 404
+        spec = c.get("/v1/openapi.json").json()
+        op = spec["paths"]["/v1/chat/completions"]["post"]
+        assert op["security"] == [{"TeamKey": []}] and spec["components"]["securitySchemes"]["TeamKey"]["scheme"] == "bearer"
+        assert op["requestBody"]["content"]["application/json"]["example"]["model"] == "auto"
+    s.api_docs = False
+    with TestClient(create_app(s)) as c:
+        assert c.get("/v1/docs").status_code == 404 and c.get("/v1/openapi.json").status_code == 404

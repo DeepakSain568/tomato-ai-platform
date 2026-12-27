@@ -2,6 +2,7 @@
 
 Every `poll_s` seconds read `config:version` from Redis (one GET). When it changes:
   * drop the in-process team/key cache (revoked keys stop working, new limits apply)
+  * drop the in-process prompt cache (label moves apply within seconds)
   * reload the model catalog from `catalog:models` (prices, quality, enabled models)
 """
 import asyncio
@@ -35,6 +36,8 @@ class ConfigSync:
             return False
         self.version = v
         self.st.teams.invalidate()
+        if getattr(self.st, "prompts", None) is not None:
+            self.st.prompts.invalidate()
         await self.load_catalog()
         log.info("config reloaded (version %s, %d models)", v, len(self.st.catalog))
         return True

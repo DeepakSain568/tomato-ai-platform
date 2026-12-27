@@ -1,7 +1,7 @@
 # One entry point: http://localhost:8080  (UI at /, gateway at /v1, control plane at /api)
 services:
   postgres:
-    image: pgvector/pgvector:pg16          # pgvector needed from Phase 4 (semantic cache)
+    image: pgvector/pgvector:pg16          # pgvector: semantic cache (Phase 4)
     environment:
       POSTGRES_USER: tomato
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomato}
@@ -27,6 +27,8 @@ services:
     environment:
       DATABASE_URL: postgresql://tomato:${POSTGRES_PASSWORD:-tomato}@postgres:5432/tomato
       REDIS_URL: redis://redis:6379/0
+      TOMATO_GATEWAY_URL: http://gateway:8080      # eval runner (Phase 5) calls the gateway like any client
+      TOMATO_REFUND_AGENT_URL: http://refund-agent:8090   # admin UI "Refund agent" page goes through /api/agent/*
     ports: ["8001:8001"]                   # direct access for `npm run dev`; remove in production
     depends_on:
       postgres: { condition: service_healthy }
@@ -37,33 +39,43 @@ services:
     env_file: .env
     environment:
       REDIS_URL: redis://redis:6379/0
+      # semantic cache index (pgvector). Remove to keep only the exact-match cache in Redis.
+      TOMATO_CACHE_DATABASE_URL: postgresql://tomato:${POSTGRES_PASSWORD:-tomato}@postgres:5432/tomato
     depends_on:
       redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
       control-plane: { condition: service_started }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/healthz')"]
       interval: 10s
       retries: 5
 
-    
+  trace-worker:                            # Redis stream tomato:traces -> Postgres traces (scale with --scale)
+    build: ./control-plane
+    command: ["python", "-m", "control_plane.trace_worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tomato:${POSTGRES_PASSWORD:-tomato}@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
   edge:                                    # nginx: admin UI + reverse proxy for /v1 and /api
     build: ./admin-ui
     ports: ["8080:80"]
     depends_on: [gateway, control-plane]
 
-  adminer:                                 # Web UI for PostgreSQL -> http://localhost:8081
-    image: adminer:latest
-    ports: ["8081:8080"]
-    depends_on:
-      postgres: { condition: service_healthy }
-
-  redis-commander:                         # Web UI for Redis -> http://localhost:8082
-    image: rediscommander/redis-commander:latest
+  refund-agent:                            # Phase 6 reference app. Start: docker compose --profile agent up -d
+    profiles: ["agent"]                    # needs TOMATO_REFUND_API_KEY (scripts/seed_refund_demo.py prints one)
+    build: ./apps/refund-agent
     environment:
-      REDIS_HOSTS: local:redis:6379
-    ports: ["8082:8081"]
-    depends_on:
-      redis: { condition: service_healthy }
+      TOMATO_GATEWAY_URL: http://gateway:8080
+      TOMATO_API_KEY: ${TOMATO_REFUND_API_KEY:-}
+    # No published port: reached only through the control plane (/api/agent/*, admin token) = the admin UI.
+    # For local debugging you can add:  ports: ["8090:8090"]
+    depends_on: [gateway]
 
 volumes:
   pgdata:
