@@ -29,6 +29,8 @@ services:
     region: singapore
     healthCheckPath: /healthz
     envVars:
+      - key: DEFAULT_ADMIN_TOKEN
+        sync: false
       - key: PORT
         value: "8080"
       - key: TOMATO_EVAL_MODE
