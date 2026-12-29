@@ -1,9 +1,5 @@
 # Tomato AI Platform — Project Context (for AI assistants)
 
-> Paste this file at the start of a new chat instead of sharing the whole repo.
-> Then share ONLY the files you want changed (plus any file they import that you're asking about).
-> Last updated: 23 Dec 2026 — state after Phase 6.1 (single entry point: refund agent UI + Swagger links in admin UI).
-
 ## 1. What it is
 
 An internal **LLM gateway platform**. Every team's app calls one OpenAI-compatible endpoint
@@ -139,8 +135,3 @@ admin-ui/src/       App.tsx api.ts types.ts format.ts useAsync.ts components/{ui
 loadtest/           loadtest.py run_local.sh
 scripts/            smoke.sh seed_refund_demo.py
 ```
-
-## 13. How to ask for help next time
-
-"Here is PROJECT_CONTEXT.md. I want to <change>. Attached: <only the files involved>."
-If an error: paste the full traceback + the command you ran.
