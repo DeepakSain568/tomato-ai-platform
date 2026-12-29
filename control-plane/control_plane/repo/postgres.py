@@ -151,7 +151,7 @@ class _PromptsMixin:
         if not cols:
             return await self.get_run(run_id)
         sets = ", ".join(f"{c} = ${i}::jsonb" if c == "summary" else f"{c} = ${i}" for i, c in enumerate(cols, 2))
-        vals = [_j(fields[c]) if c == "summary" else _dt(fields[c]) for c in cols]
+        vals = [_j(fields[c]) if c == "summary" else( _dt(fields[c])  if c.endswith("_at") else fields[c]) for c in cols]
         return _row(await self.pool.fetchrow(f"UPDATE eval_runs SET {sets} WHERE id = $1 RETURNING *", run_id, *vals))
 
     async def get_run(self, run_id):
