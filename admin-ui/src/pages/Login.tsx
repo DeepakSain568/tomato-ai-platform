@@ -29,7 +29,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
         <p className="muted">Admin console</p>
         <ErrorBanner error={error} />
         <Field
-          label="Admin token"
+          label="Admin token ( Admin token = tomato )"
           hint="The TOMATO_ADMIN_TOKEN configured on the control plane"
         >
           <input
